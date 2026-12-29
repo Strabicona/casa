@@ -110,7 +110,11 @@
   }
   async function start() {
     msg.style.display = 'flex'; msg.innerHTML = '<p>A abrir&hellip;</p>';
-    if (code === 'c1') await isolate();
+    if (code === 'c1') {
+      await isolate();
+      // No helper in this browser: inside this page the game would end on a login that can't stick, so open it as itself.
+      if (!window.crossOriginIsolated) { location.replace(here); return; }
+    }
     if (here) { root = here; frame.src = root; return; }
     const w = (await todaysWord()) || get('casa-word');
     if (!w) return fail();
