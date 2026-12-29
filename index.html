@@ -26,7 +26,7 @@
      so the address bar stays here. The round button goes back to the start (Home, or the app's first page).
      #<code> shows one app; Home opens each app in a new tab like that. -->
 <div id="msg"><p>A abrir&hellip;</p></div>
-<iframe id="app" title="Casa" allow="fullscreen; clipboard-read; clipboard-write; autoplay; microphone; camera; display-capture; gamepad; screen-wake-lock; keyboard-map; cross-origin-isolated" allowfullscreen referrerpolicy="no-referrer"></iframe>
+<iframe id="app" title="Casa" allow="fullscreen; clipboard-read; clipboard-write; autoplay; microphone; camera; display-capture; gamepad; screen-wake-lock; keyboard-map" allowfullscreen referrerpolicy="no-referrer"></iframe>
 <button id="home" title="Home" aria-label="Home"><svg viewBox="0 0 32 32"><path d="M8 17l8-7 8 7v7h-5v-5h-6v5H8z" fill="#e8a33d"/></svg></button>
 <script>
   const BASE = 'brainafsdomi.com';
@@ -69,52 +69,11 @@
     e4: (w) => 'https://' + w + '.' + BASE + '/ear/',
   };
   // These live in this same repository, so they open even when the PC is off (29 Dec 2026).
-  const HERE = { h5: 'cryptics/', n6: 'ear/', c1: '/my-celeste/' };
-  // The "Artifact (name)" cards (29 Dec 2026): #claude.ai/artifact/<id> is the real link of that Claude artifact.
-  // claude.ai can't be shown inside another site, so this page shows the copy kept here, or the app itself.
-  // A change to cryptics/ or ear/ has to go to the matching artifact too.
-  const ARTIFACTS = {
-    SUxQrWCU1xLVFwwDJ6anVu: 'h5',
-    KgXdMSfcnHKTNzwejArueU: 'n6',
-    SUacnEstPdd7NmMRXBCdVx: 'q4',
-    HE7cpL6djic1syq7hv39P2: 'm8',
-    TzPVUwbvTShNo1KJBmwGcy: 't3',
-    JUnGCRnJ6ssDMpQLqgjV9G: 'v5',
-    '1d2ysP4BesqGCRwotoXmPf': 'x9',
-    HVUpohxCq5vWzHPf44635h: 'k7',
-    E4itNCkinJmNiwKpbRPuVr: 'c1',
-  };
-  const hash = location.hash.slice(1);
-  const art = hash.match(/^(?:https:\/\/)?claude\.ai\/artifact\/([A-Za-z0-9]+)/);
-  const code = art ? ARTIFACTS[art[1]] : hash;
-  const app = APPS[code];
-  const here = HERE[code];
-  // Celeste runs on several threads, which a browser only allows when the page around it is isolated too.
-  // iso-sw.js isolates one single load of this page, asked for here; every other app loads as before.
-  async function isolate() {
-    if (window.crossOriginIsolated || !navigator.serviceWorker) return;
-    try { if (Date.now() - (+sessionStorage.getItem('iso') || 0) < 6000) return; /* tried just now: never loop */ } catch (e) { return; }
-    const ready = async (js, scope) => {
-      const g = await navigator.serviceWorker.register(js, { scope });
-      for (let i = 0; i < 100 && !(g.active && g.active.state === 'activated'); i++) await new Promise((ok) => setTimeout(ok, 100));
-      return g.active;
-    };
-    try {
-      await ready('/my-celeste/coi-serviceworker.js', '/my-celeste/');
-      const sw = await ready('iso-sw.js', './');
-      await new Promise((ok) => { const c = new MessageChannel(); c.port1.onmessage = ok; sw.postMessage('isolate-next', [c.port2]); setTimeout(ok, 1500); });
-      sessionStorage.setItem('iso', String(Date.now()));
-      location.reload();
-      await new Promise(() => {});
-    } catch (e) {}
-  }
+  const HERE = { h5: 'cryptics/' };
+  const app = APPS[location.hash.slice(1)];
+  const here = HERE[location.hash.slice(1)];
   async function start() {
     msg.style.display = 'flex'; msg.innerHTML = '<p>A abrir&hellip;</p>';
-    if (code === 'c1') {
-      await isolate();
-      // No helper in this browser: inside this page the game would end on a login that can't stick, so open it as itself.
-      if (!window.crossOriginIsolated) { location.replace(here); return; }
-    }
     if (here) { root = here; frame.src = root; return; }
     const w = (await todaysWord()) || get('casa-word');
     if (!w) return fail();
@@ -129,8 +88,6 @@
     homeBtn.style.display = 'grid';
   });
   homeBtn.addEventListener('click', () => { if (root) frame.src = root; });
-  // A new address typed or pasted into a tab that already shows casa opens that one.
-  addEventListener('hashchange', () => location.reload());
   start();
 </script>
 </body>
