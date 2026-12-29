@@ -125,6 +125,8 @@
     homeBtn.style.display = 'grid';
   });
   homeBtn.addEventListener('click', () => { if (root) frame.src = root; });
+  // A new address typed or pasted into a tab that already shows casa opens that one.
+  addEventListener('hashchange', () => location.reload());
   start();
 </script>
 </body>
