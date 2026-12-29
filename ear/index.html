@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ear</title>
+<meta name="claude:search" content="An ear trainer for musicians and mixing engineers: intervals, chord tones, progressions, scale degrees and melodies, plus EQ, compression, reverb and distortion exercises, games and a playable piano. Dark page; progress is saved in the browser.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%2335c4a8'/><path d='M11 22c0-4 7-4 7-10a5 5 0 0 0-10 0' fill='none' stroke='%23141210' stroke-width='2.6' stroke-linecap='round'/></svg>">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #121110; --panel: #1b1a18; --panel2: #23211e; --line: #2c2a27; --text: #ece7df; --dim: #8f877b;
+    --accent: #35c4a8; --good: #4caf6a; --bad: #e0524a; --warn: #e8a33d;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { min-height: 100vh; background: var(--bg); color: var(--text);
+         font: 15px/1.4 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         padding: 18px 14px 40px; display: flex; flex-direction: column; align-items: center; }
+  .wrap { width: 100%; max-width: 760px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+  h1 { font-size: 20px; font-weight: 650; }
+  #save { color: var(--dim); font-size: 12px; text-align: right; }
+  nav { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+  nav button, .seg button { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 10px;
+         padding: 8px 12px; font: inherit; cursor: pointer; }
+  nav button.on, .seg button.on { border-color: var(--accent); color: var(--accent); }
+  .seg { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  h2 { font-size: 16px; font-weight: 600; margin: 4px 0 10px; }
+  .sub { color: var(--dim); font-size: 13px; margin-bottom: 12px; }
+  .levels { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-bottom: 18px; }
+  .lv { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; text-align: left;
+        color: var(--text); font: inherit; cursor: pointer; display: flex; flex-direction: column; gap: 2px; }
+  .lv .t { font-weight: 600; }
+  .lv .s { color: var(--dim); font-size: 12px; }
+  .lv.done { border-color: color-mix(in srgb, var(--good) 55%, var(--line)); }
+  .lv.locked { opacity: .38; cursor: not-allowed; }
+  .fam { color: var(--dim); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; margin: 6px 0 6px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+  .bar { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; color: var(--dim); font-size: 13px; margin-bottom: 12px; }
+  .bar b { color: var(--text); font-weight: 600; }
+  .clean { color: var(--good); } .broken { color: var(--bad); }
+  .answers { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; margin: 12px 0; }
+  .answers button, .ctl button { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 12px;
+         padding: 14px 6px; font: inherit; font-weight: 600; cursor: pointer; touch-action: manipulation; }
+  .answers button:disabled { opacity: .3; cursor: default; }
+  .answers button.ok { background: color-mix(in srgb, var(--good) 35%, var(--panel2)); border-color: var(--good); }
+  .answers button.no { background: color-mix(in srgb, var(--bad) 35%, var(--panel2)); border-color: var(--bad); }
+  .ctl { display: flex; gap: 8px; flex-wrap: wrap; }
+  .ctl button { padding: 10px 14px; font-weight: 500; }
+  .ctl button.main { border-color: var(--accent); color: var(--accent); }
+  .slots { display: flex; gap: 8px; justify-content: center; margin: 8px 0 2px; flex-wrap: wrap; }
+  .slot { min-width: 54px; padding: 8px 6px; border-radius: 10px; border: 1px dashed var(--line); text-align: center; font-weight: 600; color: var(--dim); }
+  .slot.cur { border-color: var(--accent); color: var(--text); }
+  .slot.ok { border-style: solid; border-color: var(--good); color: var(--good); }
+  .msg { min-height: 22px; text-align: center; color: var(--dim); margin: 6px 0; }
+  .big { font-size: 22px; font-weight: 650; text-align: center; margin: 10px 0; }
+  .stats { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 12px; }
+  .stats td, .stats th { padding: 5px 6px; border-bottom: 1px solid var(--line); text-align: right; }
+  .stats td:first-child, .stats th:first-child { text-align: left; }
+  .stats th { color: var(--dim); font-weight: 500; }
+  /* the scale-degree circle (circle of fifths) */
+  .circle { position: relative; width: min(340px, 86vw); aspect-ratio: 1; margin: 6px auto 10px; }
+  .circle button { position: absolute; width: 21%; aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%);
+         border: 2px solid var(--c); background: color-mix(in srgb, var(--c) 22%, var(--panel2)); color: var(--text);
+         font: 650 17px/1 ui-sans-serif, system-ui, sans-serif; cursor: pointer; touch-action: manipulation; }
+  .circle button:disabled { opacity: .16; cursor: default; }
+  .circle button.ok { background: var(--good); border-color: var(--good); }
+  .circle button.no { background: var(--bad); border-color: var(--bad); }
+  .circle .mid { position: absolute; inset: 32%; display: grid; place-items: center; text-align: center; color: var(--dim); font-size: 13px; }
+  .circle .mid b { display: block; color: var(--text); font-size: 20px; }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 8px 0; color: var(--dim); font-size: 13px; }
+  select, input[type=range] { accent-color: var(--accent); }
+  select { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font: inherit; }
+  footer { margin-top: 28px; color: var(--dim); font-size: 12px; text-align: center; }
+  footer a { color: var(--dim); }
+  .hide { display: none !important; }
+  /* the visual piano */
+  .octrow { display: flex; align-items: stretch; gap: 6px; margin: 14px 0 4px; } .octrow .piano { flex: 1; min-width: 0; margin: 0; }
+  .octb { flex: 0 0 34px; padding: 0; background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; } .octb:disabled { opacity: .25; cursor: default; } .octr { text-align: center; }
+  .piano { position: relative; height: 120px; margin: 14px 0 4px; user-select: none; touch-action: manipulation; }
+  .pk { position: absolute; top: 0; box-sizing: border-box; cursor: pointer; display: flex; align-items: flex-end; justify-content: center; }
+  .pw { height: 100%; background: #e9e4da; border: 1px solid #8a8479; border-radius: 0 0 6px 6px; z-index: 1; }
+  .pb { height: 62%; background: #1d1b19; border: 1px solid #000; border-radius: 0 0 4px 4px; z-index: 2; }
+  .pw:hover { background: #fff; } .pb:hover { background: #3a3632; }
+  .pk.mark.pw { background: color-mix(in srgb, var(--accent) 70%, #e9e4da); } .pk.mark.pb { background: var(--accent); }
+  .pk span { font: 700 11px ui-sans-serif, system-ui, sans-serif; color: #141210; margin-bottom: 6px; } .pb span { color: #141210; }
+  .pk i { font: 9px ui-sans-serif, system-ui, sans-serif; color: #8a8479; margin-bottom: 4px; font-style: normal; }
+  .pk.off { opacity: .35; cursor: default; }
+  .pk.ans { background: color-mix(in srgb, var(--good) 75%, #e9e4da) !important; } .pk.ans.pb { background: var(--good) !important; }
+  .kcard { padding-bottom: 12px; }
+  .kcv { display: block; width: 100%; border-radius: 10px; touch-action: none; user-select: none; cursor: pointer; }
+  .kbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+  .kchip { display: flex; align-items: center; gap: 6px; background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 4px 6px; }
+  .kchip .kl { font-size: 12px; color: var(--dim); margin: 0 4px; } .kchip b { min-width: 34px; text-align: center; font-variant-numeric: tabular-nums; }
+  .kchip button, .kped { padding: 4px 8px; font-size: 13px; background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; } .kchip button { border-color: transparent; } .kchip button.on { border-color: var(--accent); color: var(--accent); }
+  .kped.on { border-color: var(--accent); color: var(--accent); }
+  kbd { font: 600 11px ui-monospace, monospace; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; background: var(--panel); }
+  .kheld { margin-top: 10px; min-height: 22px; text-align: center; font-size: 15px; }
+  .pk.ok { background: var(--good) !important; } .pk.no { background: var(--bad) !important; }
+  /* engineering */
+  .tr { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+  .tr button, .tr select, .tr label { font: inherit; }
+  .tr button { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; cursor: pointer; }
+  .tr button.on { border-color: var(--accent); color: var(--accent); }
+  .ab { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
+  .ab button { background: var(--panel2); color: var(--text); border: 2px solid var(--line); border-radius: 12px; padding: 14px 4px; font: 600 15px/1.2 ui-sans-serif, system-ui, sans-serif; cursor: pointer; }
+  .ab button small { display: block; color: var(--dim); font-weight: 400; font-size: 11px; margin-top: 3px; }
+  .ab button.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, var(--panel2)); }
+  .ab button:disabled { opacity: .25; cursor: default; }
+  .band { border: 1px solid var(--line); border-radius: 12px; padding: 10px; margin: 8px 0; }
+  .band .lab { color: var(--dim); font-size: 12px; margin-bottom: 6px; }
+  .fq { display: grid; grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); gap: 5px; }
+  .fq button, .gn button { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px 2px; font: 600 13px/1.1 ui-sans-serif, system-ui, sans-serif; cursor: pointer; }
+  .fq button small { display: block; color: var(--dim); font-weight: 400; font-size: 10px; }
+  .fq button.on, .gn button.on { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--panel2)); }
+  .fq button.ans { box-shadow: 0 0 0 2px var(--good) inset; }
+  .fq button.no { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 30%, var(--panel2)); }
+  .fq button:disabled { opacity: .25; }
+  .gn { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 6px; }
+  .gn button { padding: 6px 10px; }
+  .res { text-align: center; margin: 8px 0; font-weight: 600; }
+  input[type=range].wide { width: 100%; }
+  .eqbox { margin: 10px 0 4px; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #141312; }
+  .wkbar { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: color-mix(in srgb, var(--accent) 12%, var(--panel)); border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line)); border-radius: 12px; padding: 8px 12px; margin-bottom: 12px; font-size: 13px; }
+  .wkbar button { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font: inherit; cursor: pointer; }
+  .wkbar button.main { border-color: var(--accent); color: var(--accent); }
+  .wkbar .track { flex: 1; min-width: 120px; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+  .wkbar .track i { display: block; height: 100%; background: var(--accent); }
+  .hearts { color: #e0524a; letter-spacing: 2px; font-size: 15px; transition: transform .2s; display: inline-block; }
+  .hearts.gain { transform: scale(1.35); color: #ff7b72; }
+  canvas.eqg { display: block; width: 100%; height: 300px; touch-action: none; user-select: none; }
+  .kv { color: var(--dim); font-size: 12px; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+  .grid2 label { display: flex; flex-direction: column; gap: 4px; color: var(--dim); font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Ear</h1>
+    <div id="save">…</div>
+  </header>
+  <nav id="nav">
+    <button data-tab="today">Today</button>
+    <button data-tab="music">Music theory</button>
+    <button data-tab="en">Engineering</button>
+    <button data-tab="kb">Free play</button>
+  </nav>
+  <main id="main"></main>
+  <footer>
+    Piano: Salamander Grand Piano by Alexander Holm, CC-BY 3.0 ·
+    <span id="ver"></span>
+    <details style="margin-top:10px"><summary>Song credits</summary><p>30-second loops cut from the originals, with their level matched.</p><ul style="text-align:left;padding-left:18px"><li>Scrap Heap - Time to Split · <a href="http://creativecommons.org/licenses/publicdomain/">Public domain</a> · <a href="https://archive.org/details/fixture">source</a></li><li>loyalty freak music - Friend to friend · <a href="http://creativecommons.org/publicdomain/zero/1.0/">Public domain</a> · <a href="https://archive.org/details/LoyaltyFreakMusic-INSTRUMENTALRBBEATSTOSINGORRAPON">source</a></li><li>Broke For Free - Knock Knock · <a href="http://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> · <a href="https://archive.org/details/BrokeForFreeLayers">source</a></li><li>ken restivo - Hanoi Chuck · <a href="http://creativecommons.org/licenses/by-sa/3.0/us/">CC BY-SA 3.0</a> · <a href="https://archive.org/details/KenRestivoInternetArchivePart1">source</a></li><li>hanahata - digital friends (vmrrobotic remix) · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · <a href="https://archive.org/details/hanahata-unreleased-tracks-2021-2022">source</a></li><li>One Man&#x27;s Hat - Foreign · <a href="http://creativecommons.org/licenses/publicdomain/">Public domain</a> · <a href="https://archive.org/details/omh_praise">source</a></li><li>Deadman &amp; Digi Hartatak - turnedon · <a href="http://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> · <a href="https://archive.org/details/turnedon">source</a></li><li>Deadspin - The Story Never Told · <a href="http://creativecommons.org/licenses/by/2.5/">CC BY 2.5</a> · <a href="https://archive.org/details/Deadspin_EP_2006">source</a></li><li>George P. Peterson - Midnight Ride · <a href="http://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> · <a href="https://archive.org/details/GSP-AP_Collection_V1-4">source</a></li><li>Yael Bat-Shimon and Ariel Burger - Kandinsky Remembered · <a href="http://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> · <a href="https://archive.org/details/YaelBat-shimonAndArielBurger-Improvisations">source</a></li><li>Hey Ray! - Kokoro (Dodoka Change The Channel Remix) · <a href="http://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · <a href="https://archive.org/details/EE041">source</a></li><li>estamine - 333 · <a href="http://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> · <a href="https://archive.org/details/rui_lisboa">source</a></li><li>Cairo Braga - Everytime I Leave My House (Seven Inch Mix) [2020] · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · <a href="https://archive.org/details/CBND2024">source</a></li></ul></details>
+  </footer>
+</div>
+<script src="ear.js"></script>
+<script src="eqgraph.js"></script>
+<script src="eng.js"></script>
+<script src="eng2.js"></script>
+<script src="today.js"></script>
+<script src="keys.js"></script>
+</body>
+</html>
