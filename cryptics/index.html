@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hard cryptics</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap">
+<style>
+:root{color-scheme:light dark;--field:light-dark(#d0301c,#4b130c);--paper:light-dark(#ffffff,#171312);--ink:light-dark(#141110,#f6efec);--soft:light-dark(#65595a,#b8aaa5);--line:light-dark(#141110,#7d6f69);--sq:light-dark(#141110,#090706);--fill:light-dark(#f1eded,#2a2321);--hd:light-dark(#aeeeea,#0f5a5a);--hi:light-dark(#ffe26a,#6b5200);--hf:light-dark(#ffc2df,#7a2352);--bad:light-dark(#b3210f,#ff9d8c);--good:light-dark(#0b6b57,#7fe0c6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--field);color:var(--ink);font:16px/1.55 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+button{font:500 15px/1.2 Archivo,"Helvetica Neue",Arial,sans-serif;min-height:44px;padding:0 14px;background:var(--paper);color:var(--ink);border:2px solid var(--line);border-radius:0;cursor:pointer}
+button:hover{background:var(--fill)}
+:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.wrap{width:min(780px,100% - 32px);margin:0 auto}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sp{justify-content:space-between}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding:24px 0 20px}
+h1{margin:0;display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:2px;background:var(--sq);border:2px solid var(--sq);font:800 clamp(15px,4.6vw,34px)/1 Archivo,Arial,sans-serif}
+h1 span,h1 i{aspect-ratio:1;display:grid;place-items:center;background:var(--sq)}
+h1 .w{background:#fff;color:#141110}
+.bar{color:#fff;margin-top:16px}
+.bar b{font-weight:700;font-size:18px}
+#stat{font-size:15px;margin:8px 0 0;min-height:24px;color:#fff}
+</style>
+<header class="wrap">
+<h1 aria-label="Hard cryptics"><i class="w"></i><i></i><i class="w"></i><i class="w"></i><i></i><i class="w"></i><i class="w"></i><i></i><i class="w"></i><i></i><i class="w"></i><i class="w"></i><i></i><i class="w"></i><i class="w"></i><span></span><span class="w">H</span><span class="w">A</span><span class="w">R</span><span class="w">D</span><span></span><span class="w">C</span><span class="w">R</span><span class="w">Y</span><span class="w">P</span><span class="w">T</span><span class="w">I</span><span class="w">C</span><span class="w">S</span><span></span><i class="w"></i><i class="w"></i><i></i><i class="w"></i><i class="w"></i><i></i><i class="w"></i><i></i><i class="w"></i><i class="w"></i><i></i><i class="w"></i><i class="w"></i><i></i><i class="w"></i></h1>
+<div class="row sp bar"><div class="row"><b id="bname">Batch 1</b><button id="pbatch">Previous batch</button><button id="nbatch">Next batch</button></div><span id="score"></span></div>
+<p id="stat" aria-live="polite"></p>
+</header>
+<style>
+main{background:var(--paper);border:2px solid var(--line);margin-bottom:40px!important}
+#chips{display:grid;grid-template-columns:repeat(var(--c,12),minmax(0,1fr));border-bottom:2px solid var(--line);background:var(--line);gap:2px}
+#chips button{border:0;padding:0;font-size:15px}
+#chips [aria-current=true]{background:var(--hi)}
+#chips .solved{background:var(--sq);color:#fff}
+#chips .solved[aria-current=true]{box-shadow:inset 0 0 0 4px var(--hi)}
+#chips .shown{color:var(--soft);text-decoration:line-through}
+@media(max-width:560px){#chips{grid-template-columns:repeat(var(--m,6),minmax(0,1fr))}}
+.in{padding:clamp(18px,4vw,34px)}
+#q{font:500 clamp(24px,5vw,34px)/1.45 "Source Serif 4",Georgia,serif;margin:0 0 22px}
+#enum{color:var(--soft);white-space:nowrap}
+.m-d,.m-d2{background:var(--hd)}.m-i{background:var(--hi)}.m-f{background:var(--hf)}
+.mk{padding:1px 5px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.alld{box-shadow:inset 0 -5px 0 var(--hd)}
+#box{position:relative}
+#cells{display:flex;gap:3px;align-items:center}
+#cells div{flex:0 1 50px;aspect-ratio:1;border:2px solid var(--line);display:grid;place-items:center;font:700 min(24px,calc((100vw - 80px)/var(--n)*.6))/1 Archivo,Arial,sans-serif;background:var(--paper)}
+#cells span{flex:0 0 10px;text-align:center}
+#cells .lock{background:var(--fill)}
+#cells .ok{background:var(--sq);color:#fff}
+#box:focus-within .cur{background:var(--hi)}
+#inp{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:text;border:0}
+#msg{min-height:24px;margin:10px 0 14px;font-size:15px;color:var(--soft)}
+.nh[aria-pressed=true]{background:var(--hf)}
+#check{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.lab{font-size:15px;color:var(--soft);margin-right:4px}
+#hints p{margin:10px 0 0;display:flex;gap:10px;align-items:baseline}
+#hints b{font-weight:500;flex:none}
+.nav{margin-top:20px;padding-top:16px;border-top:2px solid var(--line)}
+</style>
+<main class="wrap">
+<div id="chips"></div>
+<div class="in">
+<p id="q"><span id="clue"></span> <span id="enum"></span></p>
+<div id="box"><div id="cells" aria-hidden="true"></div><input id="inp" type="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="Your answer" aria-describedby="msg"></div>
+<p id="msg" aria-live="polite" aria-atomic="true"></p>
+<div class="row"><button id="check">Check</button><button id="show">Show answer</button><button class="nh" aria-pressed="false">Not hard</button></div>
+<div class="row" style="margin-top:14px"><span class="lab">Hints</span><button data-h="d">Definition</button><button data-h="i">Indicator</button><button data-h="f">Fodder</button><button data-h="l">Reveal a letter</button></div>
+<div id="hints" aria-live="polite"></div>
+<div class="row sp nav"><button class="bk">Back</button><span id="where" class="lab"></span><button class="nx">Next</button></div>
+<style>
+#ex h2{font:700 19px/1.25 Archivo,Arial,sans-serif;margin:26px 0 6px}
+#ex p{margin:0;max-width:66ch}
+.st{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:2px 16px;padding:12px 0;border-top:1px solid var(--soft)}
+.st i{font:400 18px/1.4 "Source Serif 4",Georgia,serif}
+.st b{font-weight:700;overflow-wrap:anywhere}
+.st span{grid-column:1/-1;color:var(--soft)}
+#ex .rule{background:var(--fill);padding:16px 18px;margin-top:26px}
+#ex .rule h2{margin-top:0}
+#foot[hidden]{display:none}
+.end{color:#fff;font-size:14px;padding-bottom:40px;margin-top:-20px}
+.end span{flex:1 1 240px}
+</style>
+<div id="ex"></div>
+<div id="foot" class="row sp nav" hidden><button class="bk">Back</button><button class="nh" aria-pressed="false">Not hard</button><button class="nx">Next</button></div>
+</div>
+</main>
+<footer class="wrap row end"><span>Your progress and record are saved in this browser.</span><button id="copy">Copy my record for Claude</button><button id="reset">Clear this batch</button></footer>
+<script src="clues.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id), KEY='hard-cryptics-v1', DOT='\u00b7';
+const el=(t,cls,txt)=>{const e=document.createElement(t);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+const up=s=>String(s??'').normalize('NFD').replace(/[^A-Za-z]/g,'').toUpperCase();
+const B=BATCHES.map(b=>b.slice()), OWN=BATCHES.length;
+let prog={}, bt=0, at={}, busy=false, fail='', clearing=false;
+
+// ---------- saved state (this browser only) ----------
+const state=()=>({prog,bt,at});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state()))}catch(e){}};
+// The record Claude works from: what was easy, what was solved unaided and what won.
+const line=c=>`${c.s.map(g=>g[1]).join(' ')} = ${c.a} (${c.t})`;
+function record(){
+  const all=B.flat(), pick=f=>all.filter(c=>prog[c.a]&&f(prog[c.a])).map(line);
+  const notHard=pick(p=>p.easy);
+  return{level:Math.min(10,3+Math.ceil(notHard.length/2)),notHard,noHints:pick(p=>p.done==='solved'&&!p.n&&!p.easy),neededHints:pick(p=>p.done==='solved'&&p.n&&!p.easy),gaveUp:pick(p=>p.done==='shown'&&!p.easy)};
+}
+const P=c=>prog[c.a]??={v:Array(c.a.length).fill(''),k:[],h:{},n:0,done:''};
+const L=()=>B[bt], pos=()=>at[bt]||0, cur=()=>L()[pos()];
+
+// ---------- drawing ----------
+const say=(t,c)=>{$('msg').textContent=t;$('msg').style.color=c?`var(--${c})`:''};
+function status(){
+  $('stat').textContent = bt<B.length-1 ? `Batch ${bt+2} is ready.` : busy ? 'Looking for a new batch.' : fail || 'This is the newest batch. Mark what was not hard, then copy your record for Claude to get a harder one.';
+}
+function explain(c,p){
+  const x=$('ex');x.textContent='';$('foot').hidden=!p.done;if(!p.done)return;
+  const sec=(h,t,to=x)=>to.append(el('h2','',h),el('p','',t));
+  sec('Technique',c.t);sec('Definition',c.D);
+  x.append(el('h2','',"How it's built"));
+  c.x.forEach(r=>{const d=el('div','st');d.append(el('i','',r[0]),el('b','',r[1]),el('span','',r[2]));x.append(d)});
+  sec('The trap',c.T);
+  const r=el('div','rule');sec('Worth remembering',c.R,r);x.append(r);
+}
+function draw(){
+  const c=cur(),p=P(c),S=L(),j0=pos();
+  $('bname').textContent=`Batch ${bt+1} of ${B.length}`;
+  $('pbatch').hidden=!bt;
+  $('where').textContent=`Clue ${j0+1} of ${S.length}`;
+  $('score').textContent=`${S.filter(x=>P(x).done==='solved').length} of ${S.length} solved, ${S.reduce((n,x)=>n+P(x).n,0)} hints used, level ${record().level} of 10`;
+  document.querySelectorAll('.nh').forEach(b=>{b.setAttribute('aria-pressed',!!p.easy);b.textContent=p.easy?'Marked not hard':'Not hard'});
+  const seen=r=>p.done||p.h[r==='d2'?'f':r];
+  const q=$('clue');q.textContent='';q.className=c.all&&seen('d')?'alld':'';
+  c.s.forEach((g,j)=>{if(j)q.append(' ');q.append(el('span',g[0]&&seen(g[0])?'mk m-'+g[0]:'',g[1]))});
+  $('enum').textContent=c.e||`(${c.a.length})`;
+  const w=$('cells');w.textContent='';w.style.setProperty('--n',c.a.length);
+  const next=p.v.indexOf('');
+  p.v.forEach((ch,j)=>{if(c.g?.[j])w.append(el('span','',c.g[j]));
+    w.append(el('div',p.done==='solved'?'ok':p.k[j]?'lock':j===next&&!p.done?'cur':'',ch))});
+  $('inp').setAttribute('aria-label',`Your answer, ${c.a.length} letters`);$('inp').readOnly=!!p.done;
+  const h=$('hints');h.textContent='';
+  if(!p.done)[['d','Definition'],['i','Indicator'],['f','Fodder']].forEach(([k,n])=>{if(p.h[k]){const l=el('p');l.append(el('b','mk m-'+k,n),el('span','',c[k]));h.append(l)}});
+  document.querySelectorAll('[data-h]').forEach(b=>{if(b.dataset.h!=='l')b.setAttribute('aria-pressed',!!p.h[b.dataset.h])});
+  const ch=$('chips');ch.textContent='';ch.style.setProperty('--c',S.length);ch.style.setProperty('--m',S.length>6?Math.ceil(S.length/2):S.length);
+  S.forEach((x,j)=>{const d=P(x).done,b=el('button',d,j+1);b.setAttribute('aria-current',j===j0);b.setAttribute('aria-label',`Clue ${j+1}${d==='solved'?', solved':d?', answer shown':''}`);b.onclick=()=>go(j);ch.append(b)});
+  explain(c,p);status();save();
+}
+const arm=()=>{const i=$('inp');i.value=DOT;try{i.setSelectionRange(1,1)}catch(e){}};
+function go(j){const n=L().length;at[bt]=(j+n)%n;const d=P(cur()).done;say(d==='solved'?'Solved.':d?'Answer shown.':'');draw();arm()}
+function batch(n){bt=n;clearing=false;$('reset').textContent='Clear this batch';go(pos())}
+
+// ---------- playing ----------
+const put=ch=>{const p=P(cur()),i=p.v.indexOf('');if(p.done||i<0)return;p.v[i]=ch;say('')};
+const rub=()=>{const p=P(cur());if(p.done)return;for(let j=p.v.length-1;j>=0;j--)if(p.v[j]&&!p.k[j]){p.v[j]='';break}say('')};
+function win(){const p=P(cur());p.done='solved';say(p.n?`Solved with ${p.n} hint${p.n===1?'':'s'}.`:'Solved with no hints. Superb!','good');draw()}
+function check(){const c=cur(),p=P(c);if(p.done)return;
+  if(p.v.includes(''))return say('Fill in every box first.','bad');
+  p.v.join('')===c.a?win():say('Not that one. Change it or take a hint.','bad')}
+$('inp').addEventListener('input',()=>{const v=$('inp').value;if(!v.includes(DOT)&&!/[a-z]/i.test(v))rub();else [...up(v)].forEach(put);arm();draw()});
+$('inp').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();check()}});
+$('inp').addEventListener('focus',arm);$('inp').addEventListener('click',arm);
+$('check').onclick=()=>{check()};
+$('show').onclick=()=>{const c=cur(),p=P(c);if(p.done)return;p.v=[...c.a];p.done='shown';say('Answer shown.');draw()};
+document.querySelectorAll('.bk').forEach(b=>b.onclick=()=>{go(pos()-1);$('inp').focus()});
+document.querySelectorAll('.nx').forEach(b=>b.onclick=()=>{go(pos()+1);$('inp').focus()});
+document.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{const c=cur(),p=P(c),k=b.dataset.h;if(p.done)return;
+  if(k==='l'){const i=p.v.findIndex((x,j)=>!p.k[j]&&x!==c.a[j]);if(i<0)return check();p.v[i]=c.a[i];p.k[i]=true;p.n++;say(`Letter ${i+1} is ${c.a[i]}.`);if(p.v.join('')===c.a)return win()}
+  else if(!p.h[k]){p.h[k]=true;p.n++}
+  draw()});
+document.querySelectorAll('.nh').forEach(b=>b.onclick=()=>{const p=P(cur());p.easy=!p.easy;say(p.easy?'Noted in your record.':'Mark removed.');draw()});
+$('pbatch').onclick=()=>batch(bt-1);
+$('nbatch').onclick=async()=>{if(bt===B.length-1)await more(true);if(bt<B.length-1)batch(bt+1)};
+$('copy').onclick=async()=>{const r=record(),l=(h,a)=>a.length?`\n${h}:\n${a.map(x=>'- '+x).join('\n')}\n`:'';
+  const t=`Write the next batch for my cryptic clue game in the casa repository (cryptics/more.json). Make it clearly harder than what I marked not hard.\n\nLevel ${r.level} of 10, ${B.length} batches so far.\n${l('Not hard',r.notHard)}${l('Solved with no hints',r.noHints)}${l('Needed hints',r.neededHints)}${l('Gave up',r.gaveUp)}`;
+  try{await navigator.clipboard.writeText(t);$('copy').textContent='Copied. Paste it to Claude'}catch(e){$('copy').textContent="Couldn't copy. Try again"}
+  setTimeout(()=>$('copy').textContent='Copy my record for Claude',4000)};
+$('reset').onclick=()=>{if(!clearing){clearing=true;$('reset').textContent='Tap again to clear';return}
+  L().forEach(c=>{const easy=prog[c.a]?.easy;delete prog[c.a];if(easy)P(c).easy=true});clearing=false;$('reset').textContent='Clear this batch';go(0)};
+
+// ---------- new batches ----------
+// Batches added to more.json after the page was opened show up without a reload.
+let extra=0;
+async function more(asked){
+  busy=!!asked;fail='';status();
+  try{const l=await(await fetch('more.json?t='+Date.now(),{cache:'no-store'})).json();
+    if(l.length>extra){B.push(...l.slice(extra));extra=l.length}
+    else if(asked)fail='No newer batch yet. Copy your record and ask Claude for a harder one.'}
+  catch(e){if(asked)fail="Couldn't check for a new batch. Try again in a moment."}
+  busy=false;$('bname').textContent=`Batch ${bt+1} of ${B.length}`;status();
+}
+
+// ---------- start ----------
+async function start(){
+  await more();
+  let o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  if(o){prog=o.prog||{};at=o.at||{};bt=Math.max(0,Math.min(o.bt|0,B.length-1))}
+  go(pos());
+}
+start();
+}
+</script>
+</body>
+</html>

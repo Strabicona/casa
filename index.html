@@ -68,9 +68,13 @@
     k7: (w) => 'https://bc-' + w + '.' + BASE + '/',
     e4: (w) => 'https://' + w + '.' + BASE + '/ear/',
   };
+  // These live in this same repository, so they open even when the PC is off (29 Dec 2026).
+  const HERE = { h5: 'cryptics/' };
   const app = APPS[location.hash.slice(1)];
+  const here = HERE[location.hash.slice(1)];
   async function start() {
     msg.style.display = 'flex'; msg.innerHTML = '<p>A abrir&hellip;</p>';
+    if (here) { root = here; frame.src = root; return; }
     const w = (await todaysWord()) || get('casa-word');
     if (!w) return fail();
     put('casa-word', w);
